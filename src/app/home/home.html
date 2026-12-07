@@ -1,0 +1,27 @@
+<p class="flex center my-20  text-3xl font-mt-bold text-center">Bienvenue sur BackInTime</p>
+
+<div class="mx-auto max-w-7xl px-4 pb-20">
+  @if (chargement()) {
+    <p class="text-center font-mt">Chargement des albums...</p>
+  } @else if (erreur()) {
+    <p class="text-center rounded-lg bg-red p-3 text-white font-mt-bold">{{ erreur() }}</p>
+  } @else {
+    <!-- 1 colonne sur mobile, 2 sur tablette, 4 sur grand écran -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      @for (album of albums(); track album._id) {
+        <div class="flex flex-col gap-3 rounded-2xl bg-mainColor p-5 shadow">
+          <h2 class="text-2xl font-mt-bold">Album n°{{ album.numero }}</h2>
+          <p class="flex-1 text-sm font-mt text-textColor">{{ album.description }}</p>
+          <a
+            [routerLink]="['/album', album.numero]"
+            class="rounded-lg bg-green p-2 text-center text-black font-mt-bold hover:bg-hoverColor"
+          >
+            Voir l'album
+          </a>
+        </div>
+      } @empty {
+        <p class="col-span-full text-center font-mt">Aucun album pour le moment.</p>
+      }
+    </div>
+  }
+</div>

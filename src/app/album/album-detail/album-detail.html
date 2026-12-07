@@ -1,0 +1,83 @@
+<div class="mx-auto w-full p-4 pb-20">
+  <a routerLink="/" class="font-mt underline hover:text-hoverColor">← Retour aux albums</a>
+
+  <h1 class="mt-8 text-3xl font-mt-bold text-center">Album n°{{ numero }}</h1>
+  @if (album()?.description) {
+    <p class="mt-2 text-center font-mt">{{ album()!.description }}</p>
+  }
+
+  <div class="mt-10">
+    @if (chargement()) {
+      <p class="text-center font-mt">Chargement des photos...</p>
+    } @else if (erreur()) {
+      <p class="rounded-lg bg-red p-3 text-center text-white font-mt-bold">{{ erreur() }}</p>
+    } @else {
+      <!-- Toutes les pages dans une seule grille : 4 colonnes sur téléphone, 8 sur tablette, 12 sur PC -->
+      <div class="grid grid-cols-4 gap-1 md:grid-cols-8 lg:grid-cols-12 gap-4">
+        @for (img of images(); track img._id) {
+          <button
+            type="button"
+            class="group relative aspect-square cursor-zoom-in overflow-hidden rounded bg-mainColor"
+            (click)="ouvrir(img)"
+          >
+            <img
+              [src]="url(img)"
+              [alt]="img.description || 'Photo page ' + img.page"
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+            />
+            <!-- Au survol : numéro de page + description (s'il y en a une) -->
+            <div
+              class="pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/30 to-transparent p-1 text-left opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+            >
+              @if (img.page) {
+                <span class="text-xs font-mt-bold text-white">Page {{ img.page }} - {{ img.positionImage}}</span>
+              }
+              @if (img.description) {
+                <span class="line-clamp-3 text-2xs font-mt text-white">{{ img.description }}</span>
+              }
+            </div>
+          </button>
+        } @empty {
+          <p class="col-span-full text-center font-mt">Aucune photo dans cet album pour le moment.</p>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Vue agrandie : clic sur le fond ou Échap pour fermer, flèches pour naviguer -->
+@if (ouverte() !== null) {
+  @let img = images()[ouverte()!];
+  <div class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/90 p-4" (click)="fermer()">
+    <img
+      [src]="url(img)"
+      [alt]="img.description || 'Photo'"
+      class="max-h-[80vh] w-[50vw] rounded-lg object-contain"
+      (click)="$event.stopPropagation()"
+    />
+    <p class="text-center font-mt text-white">
+      @if (img.page) { Page {{ img.page }} · {{img.positionImage}} }
+      {{ img.description }}
+    </p>
+
+    <button
+      type="button"
+      class="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-mainColor/80 px-4 py-2 text-3xl hover:bg-hoverColor"
+      (click)="naviguer(-1); $event.stopPropagation()"
+      aria-label="Photo précédente"
+    >‹</button>
+    <button
+      type="button"
+      class="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-mainColor/80 px-4 py-2 text-3xl hover:bg-hoverColor"
+      (click)="naviguer(1); $event.stopPropagation()"
+      aria-label="Photo suivante"
+    >›</button>
+    <button
+      type="button"
+      class="absolute right-4 top-4 rounded-full bg-mainColor/80 px-3 py-1 text-2xl hover:bg-red"
+      (click)="fermer()"
+      aria-label="Fermer"
+    >✕</button>
+  </div>
+}

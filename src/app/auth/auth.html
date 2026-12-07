@@ -1,0 +1,52 @@
+<div class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-mainColor rounded-2xl shadow p-6">
+    <h1 class="text-2xl font-mt-bold">Qui es-tu ?</h1>
+    <p class="mt-1 text-sm font-mt-bold">
+      Réponds à deux questions sur la famille pour accéder aux albums.
+    </p>
+
+    @if (succes()) {
+      <p class="mt-6 rounded-lg bg-green p-3 text-white font-mt-bold">Bienvenue dans la famille !</p>
+    } @else {
+      <form class="mt-6 flex flex-col gap-5" (submit)="envoyer($event)">
+        @for (ligne of lignes(); track $index; let i = $index) {
+          <div class="flex flex-col gap-2">
+            <label class="text-md font-medium " [for]="'question-' + i">
+              Question {{ i + 1 }}
+            </label>
+            <select
+              [id]="'question-' + i"
+              class="rounded-lg border border-stone-300 p-2 bg-delftBlue"
+              (change)="choisirQuestion(i, $any($event.target).value)"
+            >
+              <option value="" [selected]="ligne.questionId === null">-- Choisis une question --</option>
+              @for (q of questionsDisponibles(i); track q.id) {
+                <option [value]="q.id" [selected]="q.id === ligne.questionId">{{ q.question }}</option>
+              }
+            </select>
+            <input
+              type="text"
+              class="rounded-lg border border-stone-300 bg-spaceBlue text-white p-2"
+              placeholder="Ta réponse"
+              [value]="ligne.reponse"
+              (input)="saisirReponse(i, $any($event.target).value)"
+              [disabled]="ligne.questionId === null"
+            />
+          </div>
+        }
+
+        @if (erreur()) {
+          <p class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ erreur() }}</p>
+        }
+
+        <button
+          type="submit"
+          class="rounded-lg bg-green p-2 font-medium text-black font-mt-bold text-xl disabled:opacity-50"
+          [disabled]="!formulaireComplet() || chargement()"
+        >
+          {{ chargement() ? 'Vérification...' : 'Envoyer' }}
+        </button>
+      </form>
+    }
+  </div>
+</div>

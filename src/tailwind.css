@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@font-face {
+  font-family: Montserrat;
+  src: url(./assets/fonts/Montserrat-Regular.ttf);
+}
+@font-face {
+  font-family: MontserratDemi;
+  src: url(./assets/fonts/Montserrat-Medium.ttf);
+}
+@font-face {
+  font-family: MontserratExtraBold;
+  src: url(./assets/fonts/Montserrat-ExtraBold.ttf);
+}
+
+@font-face {
+  font-family: MontserratBold;
+  src: url(./assets/fonts/Montserrat-Bold.ttf);
+}
+@font-face {
+  font-family: MontserratBoldItalic;
+  src: url(./assets/fonts/Montserrat-BoldItalic.ttf);
+}
+@utility center {
+  @apply justify-center items-center content-center;
+}
+
+@utility justified {
+  @apply justify-center;
+}
+
+@utility aligned {
+  @apply items-center content-center;
+}
+
+@theme {
+  --text-xs:0.75rem;
+  --text-2xs: 0.6rem;
+  --text-3xs: 0.4rem;
+  --text-4xs: 0.3rem;
+  --font-mt: Montserrat, sans-serif;
+  --font-mt-demi: MontserratDemi, sans-serif;
+  --font-mt-bold: MontserratBold, sans-serif;
+  --font-mt-extra-bold: MontserratExtraBold, sans-serif;
+  --font-mt-bold-italic: MontserratBoldItalic, sans-serif;
+  --color-white:#ffffff;
+  --color-black:#000000;
+  --color-red:#9D2929;
+  --color-lightRed: #fc0000;
+  --color-darkedRed:#731d1d;
+  --color-green: #34eb5e;
+  --color-darkedGreen:#00674F;
+  --color-lightGreen: #89a36d;
+  --color-spaceBlue:#232A42;
+  --color-delftBlue: #26345F;
+  --color-mainColor: #201F25;
+  --color-secondColor: #535252;
+  --color-textColor: #ffffff;
+  --color-hoverColor: #56B5D1;
+  --color-backgroundColor: #00674F;
+  
+}

@@ -1,0 +1,50 @@
+<div class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-2xl bg-mainColor rounded-2xl shadow p-6">
+    <h1 class="text-2xl font-mt-bold">Créer un album</h1>
+
+    <form class="mt-6 flex flex-col gap-5" (submit)="envoyer($event)">
+      <div class="flex flex-col gap-2">
+        <label for="numero" class="font-mt-demi">Numéro</label>
+        <input
+          id="numero"
+          type="number"
+          min="1"
+          step="1"
+          class="rounded-lg border border-stone-300 bg-spaceBlue text-white p-2"
+          placeholder="Ex : 12"
+          [value]="numero()"
+          (input)="numero.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="description" class="font-mt-demi">Description</label>
+        <textarea
+          id="description"
+          rows="4"
+          class="rounded-lg border border-stone-300 bg-spaceBlue text-white p-2"
+          placeholder="Ex : Noël 1998 chez les grands-parents"
+          [value]="description()"
+          (input)="description.set($any($event.target).value)"
+        ></textarea>
+      </div>
+
+      @if (erreur()) {
+        <p class="rounded-lg bg-red p-3 text-sm text-white">{{ erreur() }}</p>
+      }
+      @if (succes()) {
+        <p class="rounded-lg bg-green p-3 text-black font-mt-bold">{{ succes() }}</p>
+      }
+
+      <button
+        type="submit"
+        class="rounded-lg bg-green p-2 text-black font-mt-bold text-xl disabled:opacity-50"
+        [disabled]="!formulaireComplet() || chargement()"
+      >
+        {{ chargement() ? 'Création...' : 'Créer' }}
+      </button>
+
+      <a routerLink="/" class="text-center font-mt underline hover:text-hoverColor">Retour aux albums</a>
+    </form>
+  </div>
+</div>

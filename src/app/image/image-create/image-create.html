@@ -1,0 +1,139 @@
+<div class="mx-auto max-w-7xl p-4 pb-20">
+  <h1 class="my-10 text-3xl font-mt-bold text-center">Ajouter des images</h1>
+
+  <form class="flex flex-col gap-6" (submit)="envoyer($event)">
+    <div class="flex flex-col gap-5 rounded-2xl bg-mainColor p-6 shadow md:flex-row md:items-end">
+      <!-- Album commun à toutes les images -->
+      <div class="flex flex-1 flex-col gap-2">
+        <label for="albumId" class="font-mt-demi">Album</label>
+        <select
+          id="albumId"
+          class="rounded-lg border border-stone-300 bg-delftBlue p-2"
+          (change)="choisirAlbum($any($event.target).value)"
+        >
+          <option value="" [selected]="albumId() === null">-- Choisis un album --</option>
+          @for (album of albums(); track album._id) {
+            <option [value]="album.numero" [selected]="album.numero === albumId()">
+              N°{{ album.numero }} — {{ album.description }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <!-- Sélection des fichiers JPG -->
+      <div class="flex flex-1 flex-col gap-2">
+        <label for="fichiers" class="font-mt-demi">Images (JPG)</label>
+        <input
+          #fichiers
+          id="fichiers"
+          type="file"
+          accept=".jpg,.jpeg,image/jpeg"
+          multiple
+          class="rounded-lg border border-stone-300 bg-spaceBlue p-2 text-white file:mr-3 file:rounded file:border-0 file:bg-green file:px-3 file:py-1 file:font-mt-bold file:text-black"
+          (change)="ajouterFichiers(fichiers)"
+        />
+      </div>
+    </div>
+
+    @if (erreur()) {
+      <p class="rounded-lg bg-red p-3 text-white">{{ erreur() }}</p>
+    }
+    @if (succes()) {
+      <p class="rounded-lg bg-green p-3 text-black font-mt-bold">{{ succes() }}</p>
+    }
+
+    <!-- Une carte par image : aperçu + description -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      @for (img of images(); track img.apercu; let i = $index) {
+        <div class="flex flex-col gap-3 rounded-2xl bg-mainColor p-4 shadow">
+          <img [src]="img.apercu" [alt]="img.file.name" class="aspect-square w-full rounded-lg object-cover" />
+          <p class="truncate text-xs font-mt text-white font-mt-bold " [title]="img.file.name">fichier : {{ img.file.name }}</p>
+          <!-- Page et position dans la page (pré-remplies depuis le nom "PPP_II.jpg") -->
+          <div class="flex gap-3">
+            <div class="flex flex-1 flex-col gap-1">
+              <label [for]="'page-' + i" class="text-sm font-mt-demi">Page</label>
+              <input
+                [id]="'page-' + i"
+                type="number"
+                min="1"
+                step="1"
+                class="w-20 rounded-lg border border-stone-300 bg-spaceBlue p-2 text-sm text-white"
+                [value]="img.page"
+                (change)="saisirNombre(i, 'page', $any($event.target).value)"
+                [disabled]="chargement()"
+              />
+            </div>
+            <div class="flex flex-1 flex-col gap-1">
+              <label [for]="'position-' + i" class="text-sm font-mt-demi">Position</label>
+              <input
+                [id]="'position-' + i"
+                type="number"
+                min="1"
+                step="1"
+                class="w-20 rounded-lg border border-stone-300 bg-spaceBlue p-2 text-sm text-white"
+                [value]="img.positionImage"
+                (change)="saisirNombre(i, 'positionImage', $any($event.target).value)"
+                [disabled]="chargement()"
+              />
+            </div>
+          </div>
+          @if (i > 0) {
+            @let prec = images()[i - 1];
+            <!-- Raccourcis par rapport à l'image précédente -->
+            <div class="flex gap-2">
+              <button
+                type="button"
+                class="flex-1 rounded-lg bg-delftBlue p-1 text-xs font-mt-demi hover:bg-hoverColor disabled:opacity-50"
+                [class.ring-2]="img.page === prec.page"
+                (click)="memePage(i)"
+                [disabled]="chargement()"
+              >
+                Même page ({{ prec.page }})
+              </button>
+              <button
+                type="button"
+                class="flex-1 rounded-lg bg-delftBlue p-1 text-xs font-mt-demi hover:bg-hoverColor disabled:opacity-50"
+                [class.ring-2]="img.page === prec.page + 1"
+                (click)="pageSuivante(i)"
+                [disabled]="chargement()"
+              >
+                Suivante ({{ prec.page + 1 }})
+              </button>
+            </div>
+          }
+          <textarea
+            rows="3"
+            class="rounded-lg border border-stone-300 bg-spaceBlue p-2 text-sm text-white"
+            placeholder="Description de l'image"
+            [value]="img.description"
+            (input)="saisirDescription(i, $any($event.target).value)"
+            [disabled]="chargement()"
+          ></textarea>
+          <button
+            type="button"
+            class="rounded-lg bg-darkedRed p-1 text-sm font-mt-bold hover:bg-red disabled:opacity-50"
+            (click)="retirer(i)"
+            [disabled]="chargement()"
+          >
+            Retirer
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="flex flex-col items-center gap-3">
+      <button
+        type="submit"
+        class="w-full max-w-md rounded-lg bg-green p-2 text-xl text-black font-mt-bold disabled:opacity-50"
+        [disabled]="!formulaireComplet() || chargement()"
+      >
+        @if (chargement()) {
+          Envoi... {{ progression() }}
+        } @else {
+          Envoyer {{ images().length }} image(s)
+        }
+      </button>
+      <a routerLink="/" class="font-mt underline hover:text-hoverColor">Retour aux albums</a>
+    </div>
+  </form>
+</div>
